@@ -640,3 +640,94 @@ function renderCoach(){
   $("#coachNext").textContent=coachIdx===2?"Start folding":"Next";
 }
 $("#coachNext").addEventListener("click",function(){
+  if(coachIdx<2){coachIdx++;renderCoach()}
+  else{$("#coach").classList.remove("show");document.getElementById("finder").scrollIntoView({behavior:"smooth"})}
+});
+$("#coachSkip").addEventListener("click",function(){$("#coach").classList.remove("show")});
+
+/* ---------- stats + log ---------- */
+function renderStats(){
+  var doneCount=Object.keys(state.done).length;
+  $("#statFolded").textContent=doneCount+" / 12";
+  $("#statFolds").textContent=fmt(state.log.length);
+  $("#statCranes").textContent=fmt(state.cranes);
+  $("#statBest").textContent=state.quizBest===null?"—":state.quizBest+" / 8";
+  var list=$("#logList");list.innerHTML="";
+  state.log.slice(-6).reverse().forEach(function(entry){
+    var li=document.createElement("li");
+    li.innerHTML="<span><b>"+esc(entry.name)+"</b></span><span>"+esc(entry.date)+"</span>";
+    list.appendChild(li);
+  });
+  $("#logEmpty").style.display=state.log.length?"none":"block";
+}
+function logFold(m){
+  var d=new Date();
+  var date=d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  state.log.push({id:m.id,name:m.name,date:date});
+  state.done[m.id]=true;save();renderStats();renderGrid(currentFilter);
+}
+
+/* ---------- finder ---------- */
+var findWho="me",findTime=8,findId="frog";
+function runFinder(){
+  var pool=MODELS.filter(function(m){return m.who.indexOf(findWho)>=0&&m.mins<=findTime+2});
+  if(!pool.length)pool=MODELS.filter(function(m){return m.mins<=findTime+2});
+  if(!pool.length)pool=MODELS.slice();
+  pool.sort(function(a,b){return Math.abs(a.mins-findTime)-Math.abs(b.mins-findTime)});
+  var m=pool[0];findId=m.id;
+  $("#findName").textContent=m.name;
+  $("#findWhy").textContent=m.use.split(".")[0]+". About "+m.mins+" minutes, "+m.diff+", from a "+m.paper+" cm sheet.";
+}
+$("#whoChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-who]");if(!b)return;
+  $$("#whoChips .chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on");
+  findWho=b.getAttribute("data-who");runFinder();
+});
+$("#timeChips").addEventListener("click",function(e){
+  var b=e.target.closest("[data-time]");if(!b)return;
+  $$("#timeChips .chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on");
+  findTime=Number(b.getAttribute("data-time"));runFinder();
+});
+$("#findGo").addEventListener("click",function(){openModel(findId,true)});
+
+/* ---------- studio ---------- */
+var curId="crane",curStep=0;
+var CREASE_LINES=[
+[40,40,260,260,"valley"],[260,40,40,260,"valley"],[150,40,150,260,"mountain"],[40,150,260,150,"mountain"],
+[40,40,150,150,"valley"],[260,40,150,150,"valley"],[40,260,150,150,"mountain"],[260,260,150,150,"mountain"],
+[95,40,95,260,"valley"],[205,40,205,260,"valley"]];
+function drawCrease(step,total){
+  var svg=$("#creaseSvg"),s="";
+  s+='<defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b4502a"/></marker></defs>';
+  s+='<rect x="40" y="40" width="220" height="220" rx="6" fill="#fffaf0" stroke="#a9712f" stroke-width="2.5"/>';
+  var show=Math.min(step+1,CREASE_LINES.length);
+  for(var i=0;i<show;i++){
+    var L=CREASE_LINES[i],now=i===show-1;
+    var dash=L[4]==="valley"?"7 6":"12 4 2 4";
+    s+='<line x1="'+L[0]+'" y1="'+L[1]+'" x2="'+L[2]+'" y2="'+L[3]+'" stroke="'+(now?"#b4502a":"#a9712f")+'" stroke-width="'+(now?3.4:2)+'" stroke-dasharray="'+dash+'" opacity="'+(now?1:.55)+'"/>';
+  }
+  var cur=CREASE_LINES[Math.min(step,CREASE_LINES.length-1)];
+  var mx=(cur[0]+cur[2])/2,my=(cur[1]+cur[3])/2;
+  var dx=cur[2]-cur[0],dy=cur[3]-cur[1],len=Math.sqrt(dx*dx+dy*dy)||1;
+  var px=-dy/len,py=dx/len,dir=cur[4]==="valley"?1:-1;
+  var ax=mx+px*34*dir,ay=my+py*34*dir;
+  s+='<path d="M '+(mx-px*30*dir)+' '+(my-py*30*dir)+' Q '+mx+' '+my+' '+ax+' '+ay+'" fill="none" stroke="#b4502a" stroke-width="3" marker-end="url(#arr)"/>';
+  s+='<text x="150" y="288" text-anchor="middle" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#5d4633">'+(cur[4]==="valley"?"Valley fold — toward you":"Mountain fold — away from you")+"</text>";
+  if(step>=total-1)s+='<circle cx="150" cy="150" r="34" fill="none" stroke="#c9a227" stroke-width="3" stroke-dasharray="4 5"/>';
+  svg.innerHTML=s;
+}
+function renderStep(){
+  var m=modelById(curId);
+  curStep=Math.max(0,Math.min(curStep,m.steps.length-1));
+  $("#stepCount").textContent="Step "+(curStep+1)+" of "+m.steps.length+" · "+m.name;
+  $("#stepText").textContent=m.steps[curStep];
+  $("#stepTip").textContent=curStep===0?"Colour side is the pretty side. Crease firmly — sharp folds now, easy shaping later.":
+    curStep===m.steps.length-1?"Last fold. Shape it gently with both hands; origami rewards patience at the finish.":
+    "Match the edges first, then crease. If it looks wrong, unfold — paper forgives.";
+  var dots=$("#stepDots");dots.innerHTML="";
+  m.steps.forEach(function(_,i){
+    var d=document.createElement("i");
+    if(i<curStep)d.className="done";else if(i===curStep)d.className="now";
+    dots.appendChild(d);
+  });
+  $("#stepPrev").disabled=curStep===0;
