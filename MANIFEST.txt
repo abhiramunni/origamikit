@@ -1,0 +1,9 @@
+OrigamiKit — file manifest
+index.html            the whole app (single page)
+origamikit-hero.webp  hero photograph (crane, star, boat, fox)
+origamikit-flatlay.webp  bench flat-lay photograph
+README.md             this project, explained
+qa-test.js            76-assertion headless QA suite
+favicon.svg           crane mark
+404.html              friendly not-found page
+robots.txt / sitemap.xml / .nojekyll / LICENSE / CHANGELOG.md
