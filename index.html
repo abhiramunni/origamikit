@@ -822,3 +822,94 @@ function renderGrid(filter){
   });
 }
 $("#filterRow").addEventListener("click",function(e){
+  var b=e.target.closest("[data-filter]");if(!b)return;
+  $$("#filterRow .chip").forEach(function(c){c.classList.remove("on")});b.classList.add("on");
+  renderGrid(b.getAttribute("data-filter"));
+});
+$("#modelGrid").addEventListener("click",function(e){
+  var fav=e.target.closest("[data-fav]"),open=e.target.closest("[data-open]"),size=e.target.closest("[data-size]");
+  if(fav){
+    var id=fav.getAttribute("data-fav");
+    if(state.fav[id])delete state.fav[id];else state.fav[id]=true;
+    save();renderGrid(currentFilter);return;
+  }
+  if(open){openModel(open.getAttribute("data-open"),true);return}
+  if(size){
+    $("#labModel").value=size.getAttribute("data-size");runLab();
+    document.getElementById("lab").scrollIntoView({behavior:"smooth"});
+  }
+});
+
+/* ---------- paper lab ---------- */
+var STANDARD=[7.5,10,15,20,25,30,35,50];
+function runLab(){
+  var m=modelById($("#labModel").value);
+  var paper=Number($("#labPaper").value)||15;
+  var target=Number($("#labTarget").value)||0;
+  var count=Math.max(1,Math.round(Number($("#labCount").value)||1));
+  var pack=Math.max(1,Math.round(Number($("#labPack").value)||1));
+  var price=Math.max(0,Number($("#labPrice").value)||0);
+  $("#labPaperVal").textContent=(paper%1?paper.toFixed(1):paper)+" cm";
+  $("#labCountVal").textContent=count;
+  var finished=paper*m.ratio;
+  $("#labFinished").textContent=finished.toFixed(1)+" cm";
+  $("#labFinishedWhat").textContent=m.name.toLowerCase()+" "+m.what+", from a "+(paper%1?paper.toFixed(1):paper)+" cm sheet (keeps "+Math.round(m.ratio*100)+"% of the paper)";
+  var need=target>0?target/m.ratio:0;
+  $("#labNeed").textContent=need?need.toFixed(1)+" cm":"—";
+  var std=null;
+  for(var i=0;i<STANDARD.length;i++){if(STANDARD[i]>=need){std=STANDARD[i];break}}
+  $("#labStandard").textContent=need?(std?std+" cm":"bigger than 50 cm — cut your own"):"—";
+  var packs=Math.ceil(count/pack);
+  $("#labSheets").textContent=count+(count===1?" sheet":" sheets");
+  $("#labPacks").textContent=packs+(packs===1?" pack":" packs")+" of "+pack;
+  $("#labCost").textContent="₹"+fmt(Math.round(count/pack*price));
+  $("#labSpare").textContent=fmt(packs*pack-count);
+  $("#labNote").textContent=count>=50?
+    "Batch folding tip: crease all the bases first, then finish model by model — your hands learn the rhythm and the pile grows twice as fast.":
+    "Ratios are measured from finished models, so treat the last few millimetres as wiggle room for thick paper.";
+}
+["labModel","labPaper","labTarget","labCount","labPack","labPrice"].forEach(function(id){
+  $("#"+id).addEventListener("input",runLab);
+  $("#"+id).addEventListener("change",runLab);
+});
+
+/* ---------- creases ---------- */
+function creaseSvg(kind){
+  var inner="";
+  if(kind==="dash")inner='<line x1="8" y1="38" x2="68" y2="38" stroke="#b4502a" stroke-width="3" stroke-dasharray="7 6"/><path d="M38 14 Q46 38 38 62" fill="none" stroke="#a9712f" stroke-width="2.5" marker-end="url(#ca)"/>';
+  else if(kind==="dashdot")inner='<line x1="8" y1="38" x2="68" y2="38" stroke="#b4502a" stroke-width="3" stroke-dasharray="12 4 2 4"/><path d="M38 62 Q46 38 38 14" fill="none" stroke="#a9712f" stroke-width="2.5" marker-end="url(#ca)"/>';
+  else if(kind==="squash")inner='<path d="M38 12 L62 64 L14 64 Z" fill="none" stroke="#b4502a" stroke-width="2.5" stroke-dasharray="6 5"/><line x1="38" y1="12" x2="38" y2="64" stroke="#a9712f" stroke-width="2.5"/>';
+  else if(kind==="petal")inner='<path d="M14 64 Q38 8 62 64 Q38 48 14 64Z" fill="none" stroke="#b4502a" stroke-width="2.5"/><line x1="38" y1="20" x2="38" y2="56" stroke="#a9712f" stroke-width="2.5" stroke-dasharray="6 5"/>';
+  else if(kind==="reverse")inner='<path d="M12 64 L38 20 L64 64" fill="none" stroke="#b4502a" stroke-width="2.5"/><path d="M38 20 L38 52" stroke="#a9712f" stroke-width="2.5" stroke-dasharray="6 5" marker-end="url(#ca)"/>';
+  else inner='<rect x="16" y="16" width="44" height="44" fill="none" stroke="#b4502a" stroke-width="2.5" stroke-dasharray="12 4 2 4"/><path d="M38 8 L38 34" stroke="#a9712f" stroke-width="2.5" marker-end="url(#ca)"/>';
+  return '<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><defs><marker id="ca" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a9712f"/></marker></defs><rect x="4" y="4" width="68" height="68" rx="10" fill="#f7e8cb"/>'+inner+"</svg>";
+}
+$("#creaseGrid").innerHTML=CREASES.map(function(c){
+  return '<div class="card crease">'+creaseSvg(c.line)+"<div><h3>"+esc(c.name)+"</h3><p>"+esc(c.desc)+"</p></div></div>";
+}).join("");
+
+/* ---------- senbazuru ---------- */
+function renderCranes(){
+  $("#craneNum").textContent=fmt(state.cranes);
+  var pct=Math.min(100,state.cranes/10);
+  $("#cranePct").textContent=(Math.round(pct*10)/10)+"% of the wish";
+  $("#craneBar").style.width=pct+"%";
+  var rate=Math.max(1,Number($("#craneRate").value)||1);
+  var left=Math.max(0,1000-state.cranes);
+  if(left===0){$("#craneEta").textContent="One thousand cranes. The wish is yours — string them, gift them, and start a new wish if you like."}
+  else{
+    var days=Math.ceil(left/rate);
+    var finish=new Date(Date.now()+days*86400000);
+    $("#craneEta").textContent=fmt(left)+" cranes to go. At "+rate+" a day you finish in about "+fmt(days)+" days — around "+
+      finish.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"})+".";
+  }
+  renderStats();
+}
+$$("[data-crane]").forEach(function(b){
+  b.addEventListener("click",function(){
+    state.cranes=Math.max(0,Math.min(1000,state.cranes+Number(b.getAttribute("data-crane"))));
+    save();renderCranes();
+    if(state.cranes===1000)toast("1,000 cranes — make the wish");
+  });
+});
+$("#craneRate").addEventListener("input",renderCranes);
