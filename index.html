@@ -273,3 +273,95 @@ footer p{font-size:13.5px;max-width:640px;margin-top:8px;color:#cdb28c}
         <h3>How long have you got?</h3>
         <div class="chipRow" id="timeChips">
           <button class="chip" data-time="3">2–3 minutes</button>
+
+          <button class="chip on" data-time="8">About 5–8</button>
+          <button class="chip" data-time="20">15+ minutes</button>
+        </div>
+        <p class="helper" style="margin-top:12px">Times assume a first attempt. Your second fold is always faster — and neater.</p>
+      </div>
+      <div id="findResult">
+        <div class="eyebrow">Fold this</div>
+        <div id="findName">Jumping Frog</div>
+        <p id="findWhy">A five-minute classic that actually jumps when you press its back.</p>
+        <button class="btn small" id="findGo">Open in fold-along</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="studio" class="reveal">
+    <div class="secHead">
+      <div><div class="eyebrow">Fold-along studio</div><h2>One fold at a time.</h2></div>
+      <p>The crease map grows as you go: dashed lines are valley folds, dash-dot lines are mountain folds — the same notation real diagrams use.</p>
+    </div>
+    <div class="card studio">
+      <div class="studioSide">
+        <label for="modelSel">Model</label>
+        <select id="modelSel"></select>
+        <div class="metaGrid">
+          <div><b id="metaDiff">—</b><span>Difficulty</span></div>
+          <div><b id="metaTime">—</b><span>First fold</span></div>
+          <div><b id="metaPaper">—</b><span>Paper to start</span></div>
+          <div><b id="metaSteps">—</b><span>Steps</span></div>
+        </div>
+        <p class="helper" id="modelUse" style="margin-top:16px"></p>
+        <div class="timerRow">
+          <div id="timerFace">0:00</div>
+          <button class="btn small ghost" id="timerBtn">Start timer</button>
+          <button class="btn small ghost" id="timerReset">Reset</button>
+        </div>
+        <p class="helper" style="margin-top:10px">Race your last attempt, or just enjoy the quiet. The timer never judges.</p>
+      </div>
+      <div class="studioMain">
+        <div class="stage">
+          <div class="stageTag">Crease map</div>
+          <svg id="creaseSvg" viewBox="0 0 300 300" role="img" aria-label="Animated crease map for the current step"></svg>
+        </div>
+        <div class="stepBox">
+          <div id="stepCount">Step 1 of 8</div>
+          <div id="stepText">Start with a square, colour side down.</div>
+          <p id="stepTip"></p>
+          <div class="dots" id="stepDots"></div>
+          <div class="stepBtns">
+            <button class="btn ghost small" id="stepPrev">Back</button>
+            <button class="btn small" id="stepNext">Next fold</button>
+            <span class="spacer"></span>
+            <button class="btn ghost small" id="stepRestart">Restart model</button>
+            <button class="btn small" id="stepDone">I folded it</button>
+          </div>
+          <div id="foldedMsg" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="models" class="reveal">
+    <div class="secHead">
+      <div><div class="eyebrow">The shelf</div><h2>Twelve models, honestly graded.</h2></div>
+      <p>Easy means a first-timer finishes. Hard means the crane — worth it, and the steps below will get you there.</p>
+    </div>
+    <div class="filterRow" id="filterRow">
+      <button class="chip on" data-filter="all">All 12</button>
+      <button class="chip" data-filter="easy">Easy</button>
+      <button class="chip" data-filter="medium">Medium</button>
+      <button class="chip" data-filter="hard">Hard</button>
+      <button class="chip" data-filter="fav">Starred</button>
+      <button class="chip" data-filter="todo">Not folded yet</button>
+    </div>
+    <div class="grid" id="modelGrid"></div>
+  </section>
+
+  <section id="lab" class="reveal">
+    <div class="secHead">
+      <div><div class="eyebrow">Paper lab</div><h2>How big will it finish?</h2></div>
+      <p>Every model keeps a fixed share of its paper. Pick a model and a sheet size — the lab does the geometry, including what to buy for a garland.</p>
+    </div>
+    <div class="card lab">
+      <div class="labForm">
+        <label for="labModel">Model</label>
+        <select id="labModel"></select>
+        <label for="labPaper">Your paper, one side — <span class="rangeVal" id="labPaperVal">15 cm</span></label>
+        <input type="range" id="labPaper" min="5" max="50" step="0.5" value="15">
+        <label for="labTarget">Or: finished size you want (cm)</label>
+        <input type="number" id="labTarget" min="1" max="100" step="0.5" value="13.5">
+        <label for="labCount">How many are you making? — <span class="rangeVal" id="labCountVal">20</span></label>
+        <input type="range" id="labCount" min="1" max="200" step="1" value="20">
