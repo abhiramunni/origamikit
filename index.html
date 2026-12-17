@@ -731,3 +731,94 @@ function renderStep(){
     dots.appendChild(d);
   });
   $("#stepPrev").disabled=curStep===0;
+  $("#stepNext").textContent=curStep===m.steps.length-1?"Back to step 1":"Next fold";
+  drawCrease(curStep,m.steps.length);
+}
+function openModel(id,scroll){
+  curId=id;curStep=0;
+  var m=modelById(id);
+  $("#modelSel").value=id;
+  $("#metaDiff").textContent=m.diff.charAt(0).toUpperCase()+m.diff.slice(1);
+  $("#metaTime").textContent="~"+m.mins+" min";
+  $("#metaPaper").textContent=m.paper+" cm";
+  $("#metaSteps").textContent=m.steps.length;
+  $("#modelUse").textContent=m.use;
+  $("#foldedMsg").textContent=state.done[id]?"Already on your shelf — fold another, neater.":"";
+  renderStep();
+  if(scroll)document.getElementById("studio").scrollIntoView({behavior:"smooth"});
+}
+$("#modelSel").addEventListener("change",function(){openModel(this.value,false)});
+$("#stepNext").addEventListener("click",function(){
+  var m=modelById(curId);
+  curStep=curStep>=m.steps.length-1?0:curStep+1;renderStep();
+});
+$("#stepPrev").addEventListener("click",function(){curStep--;renderStep()});
+$("#stepRestart").addEventListener("click",function(){curStep=0;renderStep();toast("Back to a fresh square")});
+$("#stepDone").addEventListener("click",function(){
+  var m=modelById(curId);logFold(m);
+  $("#foldedMsg").textContent=m.name+" logged on your shelf. "+Object.keys(state.done).length+" of 12 models folded.";
+  toast(m.name+" folded — shelf updated");
+});
+$("#headFold").addEventListener("click",function(){openModel("crane",true)});
+$("#heroFold").addEventListener("click",function(){openModel("crane",true)});
+
+/* timer */
+var timerSec=0,timerOn=false,timerInt=null;
+function renderTimer(){
+  var mm=Math.floor(timerSec/60),ss=timerSec%60;
+  $("#timerFace").textContent=mm+":"+(ss<10?"0":"")+ss;
+}
+$("#timerBtn").addEventListener("click",function(){
+  timerOn=!timerOn;this.textContent=timerOn?"Pause":"Start timer";
+  if(timerOn){timerInt=setInterval(function(){timerSec++;renderTimer()},1000)}
+  else clearInterval(timerInt);
+});
+$("#timerReset").addEventListener("click",function(){
+  timerSec=0;timerOn=false;clearInterval(timerInt);$("#timerBtn").textContent="Start timer";renderTimer();
+});
+
+/* ---------- model grid ---------- */
+var ART={
+plane:'<path d="M20 62 L104 22 L66 86 L56 66 Z"/><path d="M56 66 L104 22" stroke="#fff8ec" stroke-width="3" fill="none"/>',
+boat:'<path d="M14 70 L110 70 L94 92 L30 92 Z"/><path d="M62 70 L62 30 L92 70 Z" opacity=".65"/>',
+cup:'<path d="M34 26 L90 26 L80 94 L44 94 Z"/><path d="M34 26 L90 44 L34 44 Z" opacity=".55"/>',
+heart:'<path d="M62 96 C20 64 24 26 48 26 C58 26 62 34 62 40 C62 34 66 26 76 26 C100 26 104 64 62 96 Z"/>',
+kabuto:'<path d="M22 78 Q62 30 102 78 L92 78 Q62 46 32 78 Z"/><path d="M30 40 L44 66 L24 62 Z M94 40 L80 66 L100 62 Z" opacity=".7"/>',
+frog:'<ellipse cx="62" cy="68" rx="38" ry="24"/><circle cx="44" cy="42" r="11"/><circle cx="80" cy="42" r="11"/><path d="M24 84 L8 96 M100 84 L116 96" stroke-width="7" stroke-linecap="round"/>',
+butterfly:'<path d="M60 58 C30 20 12 34 22 58 C12 82 34 96 60 66 Z"/><path d="M64 58 C94 20 112 34 102 58 C112 82 90 96 64 66 Z" opacity=".7"/><rect x="58" y="34" width="8" height="56" rx="4"/>',
+box:'<path d="M26 48 L98 48 L88 94 L36 94 Z"/><path d="M26 48 L42 30 L98 30 L98 48 Z" opacity=".6"/>',
+tulip:'<path d="M40 30 L52 52 L62 32 L72 52 L84 30 L80 78 Q62 92 44 78 Z"/><path d="M62 86 L62 104" stroke-width="6" stroke-linecap="round"/>',
+fox:'<path d="M34 22 L50 48 L74 48 L90 22 L92 66 L62 100 L32 66 Z"/><path d="M48 66 L62 100 L76 66 L62 58 Z" fill="#fff8ec" opacity=".85"/>',
+crane:'<path d="M14 74 L58 58 L44 30 L62 54 L96 24 L78 60 L112 78 L66 76 L62 98 L54 76 Z"/>',
+star:'<path d="M62 14 L76 48 L112 50 L84 72 L94 106 L62 86 L30 106 L40 72 L12 50 L48 48 Z"/>'};
+var currentFilter="all";
+function renderGrid(filter){
+  currentFilter=filter;
+  var grid=$("#modelGrid");grid.innerHTML="";
+  var list=MODELS.filter(function(m){
+    if(filter==="all")return true;
+    if(filter==="fav")return !!state.fav[m.id];
+    if(filter==="todo")return !state.done[m.id];
+    return m.diff===filter;
+  });
+  if(!list.length){
+    grid.innerHTML='<p class="helper" style="grid-column:1/-1">Nothing here yet — star a model or fold one, and this shelf fills up.</p>';
+    return;
+  }
+  list.forEach(function(m){
+    var card=document.createElement("div");
+    card.className="card model"+(state.done[m.id]?" isDone":"");
+    card.innerHTML=
+      '<button class="favBtn'+(state.fav[m.id]?" on":"")+'" data-fav="'+m.id+'" aria-label="Star '+esc(m.name)+'">'+
+      '<svg width="17" height="17" viewBox="0 0 24 24" fill="'+(state.fav[m.id]?"currentColor":"none")+'" stroke="currentColor" stroke-width="2"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.7 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/></svg></button>'+
+      '<span class="doneBadge">ON YOUR SHELF</span>'+
+      '<div class="art" style="background:linear-gradient(145deg,#f7e8cb,#eed9b4)"><svg width="124" height="112" viewBox="0 0 124 112" fill="'+m.color+'" stroke="'+m.color+'" aria-hidden="true">'+ART[m.id]+"</svg></div>"+
+      "<h3>"+esc(m.name)+"</h3>"+
+      '<p class="sub">'+esc(m.use.split(".")[0])+'.</p>'+
+      '<div class="pills"><span class="pill hot">'+m.diff+'</span><span class="pill">~'+m.mins+' min</span><span class="pill">'+m.paper+' cm paper</span><span class="pill">'+m.steps.length+' steps</span></div>'+
+      '<div class="modelBtns"><button class="btn small" data-open="'+m.id+'">Fold it</button>'+
+      '<button class="btn small ghost" data-size="'+m.id+'">Size it</button></div>';
+    grid.appendChild(card);
+  });
+}
+$("#filterRow").addEventListener("click",function(e){
