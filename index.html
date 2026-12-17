@@ -365,3 +365,95 @@ footer p{font-size:13.5px;max-width:640px;margin-top:8px;color:#cdb28c}
         <input type="number" id="labTarget" min="1" max="100" step="0.5" value="13.5">
         <label for="labCount">How many are you making? — <span class="rangeVal" id="labCountVal">20</span></label>
         <input type="range" id="labCount" min="1" max="200" step="1" value="20">
+
+        <label for="labPack">Sheets per pack you buy</label>
+        <input type="number" id="labPack" min="1" max="1000" step="1" value="100">
+        <label for="labPrice">Pack price (₹)</label>
+        <input type="number" id="labPrice" min="0" max="100000" step="1" value="199">
+      </div>
+      <div class="labOut">
+        <div class="eyebrow">Finished size</div>
+        <div class="big" id="labFinished">13.5 cm</div>
+        <div id="labFinishedWhat" style="color:#efdcbc">crane wingspan, from a 15 cm sheet</div>
+        <div class="labRows">
+          <div><span>Paper needed for your target size</span><b id="labNeed">15 cm</b></div>
+          <div><span>Nearest standard sheet to buy</span><b id="labStandard">15 cm</b></div>
+          <div><span>Sheets for the whole batch</span><b id="labSheets">20 sheets</b></div>
+          <div><span>Packs to buy</span><b id="labPacks">1 pack</b></div>
+          <div><span>Paper cost for the batch</span><b id="labCost">₹40</b></div>
+          <div><span>Spare sheets left over</span><b id="labSpare">80</b></div>
+        </div>
+        <p id="labNote">Ratios are measured from finished models, so treat the last few millimetres as wiggle room for thick paper.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="creases" class="reveal">
+    <div class="secHead">
+      <div><div class="eyebrow">Read any diagram</div><h2>Six folds explain everything.</h2></div>
+      <p>Origami has a written language. Learn these six marks and you can follow diagrams from any book on Earth.</p>
+    </div>
+    <div class="creaseGrid" id="creaseGrid"></div>
+  </section>
+
+  <section id="cranes" class="reveal">
+    <div class="split">
+      <div class="card panel">
+        <div class="eyebrow">Senbazuru</div>
+        <h3>The 1,000-crane wish</h3>
+        <p class="helper">Fold a thousand paper cranes and, by the old Japanese tradition, you earn a wish. Log yours here — one honest crane at a time.</p>
+        <div style="display:flex;align-items:baseline;gap:12px;margin-top:18px">
+          <div class="craneCount" id="craneNum">0</div>
+          <div class="helper">of 1,000 cranes<br><b id="cranePct" style="color:var(--terra)">0% of the wish</b></div>
+        </div>
+        <div class="bar"><i id="craneBar"></i></div>
+        <div class="btnRow">
+          <button class="btn small" data-crane="1">+1 crane</button>
+          <button class="btn small ghost" data-crane="10">+10</button>
+          <button class="btn small ghost" data-crane="-1">Undo one</button>
+        </div>
+        <label for="craneRate" style="font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:block;margin:20px 0 7px">Cranes you fold per day</label>
+        <input type="number" id="craneRate" min="1" max="200" step="1" value="5" style="max-width:160px">
+        <p class="helper" id="craneEta" style="margin-top:12px"></p>
+      </div>
+      <div class="card panel" id="quiz">
+        <div class="quizTop"><span>Fold or fiction?</span><span id="quizScore">Score 0</span></div>
+        <div class="quizQ" id="quizQ">Ready?</div>
+        <div class="quizOpts" id="quizOpts"></div>
+        <p id="quizWhy"></p>
+        <div class="btnRow">
+          <button class="btn small" id="quizNext" style="display:none">Next question</button>
+          <button class="btn small ghost" id="quizRestart" style="display:none">Play again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="guides" class="reveal">
+    <div class="secHead">
+      <div><div class="eyebrow">From the atelier bench</div><h2>Guides worth the paper.</h2></div>
+      <p>Paper choice, rescuing a torn fold, teaching a child, and what to do with fifty finished cranes.</p>
+    </div>
+    <div class="flatBand">
+      <img class="flatImg" src="origamikit-flatlay.webp" alt="Origami paper stacks and a half-folded crane on ivory paper" onerror="this.style.display='none'">
+      <div class="photoTag"><b>The bench</b>Square, sharp, and patient — that is the whole toolkit.</div>
+    </div>
+    <div class="guideGrid" id="guideGrid"></div>
+  </section>
+
+  <section id="log" class="reveal">
+    <div class="secHead">
+      <div><div class="eyebrow">Your shelf log</div><h2>What you have folded.</h2></div>
+      <p>Saved only on this device. Copy a summary to share, or clear the shelf and begin again.</p>
+    </div>
+    <div class="card logPanel">
+      <div>
+        <h3 class="serif" style="font-size:23px">Recent folds</h3>
+        <ul id="logList"></ul>
+        <p id="logEmpty">Nothing logged yet — your first finished model will appear here with its date.</p>
+      </div>
+      <div>
+        <h3 class="serif" style="font-size:23px">Shelf actions</h3>
+        <p class="helper" style="margin:8px 0 16px">The summary lists folded models, crane count and quiz best in plain words.</p>
+        <div class="btnRow" style="margin-top:0">
+          <button class="btn small" id="copyBtn">Copy my summary</button>
