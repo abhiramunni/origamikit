@@ -913,3 +913,93 @@ $$("[data-crane]").forEach(function(b){
   });
 });
 $("#craneRate").addEventListener("input",renderCranes);
+
+/* ---------- quiz ---------- */
+var quizIdx=0,quizScore=0,quizAnswered=false;
+function renderQuiz(){
+  quizAnswered=false;
+  $("#quizScore").textContent="Score "+quizScore+" · Q"+Math.min(quizIdx+1,8)+" of 8";
+  $("#quizNext").style.display="none";$("#quizRestart").style.display="none";
+  if(quizIdx>=QUIZ.length){
+    $("#quizQ").textContent="You scored "+quizScore+" of 8 — "+(quizScore>=7?"atelier master.":quizScore>=5?"steady hands.":"every master folded a first crane.");
+    $("#quizOpts").innerHTML="";$("#quizWhy").textContent="Best score is saved on this device.";
+    $("#quizRestart").style.display="inline-block";
+    if(state.quizBest===null||quizScore>state.quizBest){state.quizBest=quizScore;save();renderStats()}
+    return;
+  }
+  var q=QUIZ[quizIdx];
+  $("#quizQ").textContent=q.q;$("#quizWhy").textContent="";
+  var box=$("#quizOpts");box.innerHTML="";
+  q.opts.forEach(function(opt,i){
+    var b=document.createElement("button");b.textContent=opt;b.setAttribute("data-opt",i);
+    b.addEventListener("click",function(){
+      if(quizAnswered)return;quizAnswered=true;
+      var right=i===q.a;
+      if(right)quizScore++;
+      Array.prototype.forEach.call(box.children,function(btn,j){
+        if(j===q.a)btn.classList.add("right");
+        else if(j===i)btn.classList.add("wrong");
+        btn.disabled=true;
+      });
+      $("#quizWhy").textContent=(right?"Correct. ":"Not quite. ")+q.why;
+      $("#quizScore").textContent="Score "+quizScore+" · Q"+(quizIdx+1)+" of 8";
+      $("#quizNext").style.display="inline-block";
+      $("#quizNext").textContent=quizIdx===QUIZ.length-1?"See my score":"Next question";
+    });
+    box.appendChild(b);
+  });
+}
+$("#quizNext").addEventListener("click",function(){quizIdx++;renderQuiz()});
+$("#quizRestart").addEventListener("click",function(){quizIdx=0;quizScore=0;renderQuiz()});
+
+/* ---------- guides ---------- */
+$("#guideGrid").innerHTML=GUIDES.map(function(g){
+  return '<details class="guide"><summary>'+esc(g.t)+"</summary><p>"+esc(g.b)+"</p></details>";
+}).join("");
+
+/* ---------- shelf actions ---------- */
+$("#copyBtn").addEventListener("click",function(){
+  var names=Object.keys(state.done).map(function(id){return modelById(id).name});
+  var text="My OrigamiKit shelf: "+names.length+" of 12 models folded"+
+    (names.length?" ("+names.join(", ")+")":"")+
+    ". Total folds logged: "+state.log.length+
+    ". Cranes toward 1,000: "+state.cranes+
+    ". Quiz best: "+(state.quizBest===null?"not played yet":state.quizBest+" of 8")+".";
+  function done(){toast("Summary copied")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){toast(text)});
+  }else toast(text);
+});
+var eraseArmed=false;
+$("#eraseBtn").addEventListener("click",function(){
+  if(!eraseArmed){
+    eraseArmed=true;this.textContent="Tap again to erase";
+    $("#eraseHint").textContent="This clears folded models, cranes, quiz best and the log on this device.";
+    setTimeout(function(){eraseArmed=false;$("#eraseBtn").textContent="Erase everything";$("#eraseHint").textContent=""},4000);
+    return;
+  }
+  state.done={};state.fav={};state.log=[];state.cranes=0;state.quizBest=null;state.seen=true;
+  save();eraseArmed=false;this.textContent="Erase everything";$("#eraseHint").textContent="";
+  renderStats();renderGrid(currentFilter);renderCranes();openModel(curId,false);
+  toast("Shelf cleared — fresh paper");
+});
+
+/* ---------- reveal ---------- */
+if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target)}});
+  },{threshold:.08});
+  $$(".reveal").forEach(function(el){io.observe(el)});
+}else $$(".reveal").forEach(function(el){el.classList.add("in")});
+
+/* ---------- init ---------- */
+(function init(){
+  var opts=MODELS.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+" · "+m.diff+" · ~"+m.mins+" min</option>"}).join("");
+  $("#modelSel").innerHTML=opts;$("#labModel").innerHTML=opts;
+  $("#labModel").value="crane";
+  runFinder();openModel("crane",false);renderGrid("all");runLab();renderCranes();renderQuiz();renderStats();renderTimer();
+})();
+window.OrigamiKit={state:state,MODELS:MODELS,openModel:openModel,runLab:runLab,runFinder:runFinder,renderGrid:renderGrid};
+</script>
+</body>
+</html>
