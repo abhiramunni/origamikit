@@ -457,3 +457,95 @@ footer p{font-size:13.5px;max-width:640px;margin-top:8px;color:#cdb28c}
         <p class="helper" style="margin:8px 0 16px">The summary lists folded models, crane count and quiz best in plain words.</p>
         <div class="btnRow" style="margin-top:0">
           <button class="btn small" id="copyBtn">Copy my summary</button>
+
+          <button class="btn small ghost" id="eraseBtn">Erase everything</button>
+        </div>
+        <p class="helper" id="eraseHint" style="margin-top:12px"></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="serif">OrigamiKit</div>
+    <p>Twelve models, one square each. Everything you log stays in your browser — no account, no tracking, no glue. Fold slowly; the crease you rush is the one that shows.</p>
+    <p style="margin-top:14px">Built as a single page. Paper ratios are measured estimates; your mileage may vary by a few millimetres and one very determined thumbnail.</p>
+  </div>
+</footer>
+
+<div id="coach" role="dialog" aria-label="Quick tour">
+  <div class="eyebrow" id="coachStep">Tour · 1 of 3</div>
+  <div id="coachTitle">Answer two questions</div>
+  <p id="coachBody">The finder picks one model for your person and your time, so you start folding instead of browsing.</p>
+  <div class="coachBtns">
+    <button class="btn small ghost" id="coachSkip" style="color:var(--cream);border-color:#8a715c">Skip tour</button>
+    <button class="btn small" id="coachNext">Next</button>
+  </div>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var $$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(n){return Number(n).toLocaleString("en-IN")}
+
+/* ---------- data ---------- */
+var MODELS=[
+{id:"plane",name:"Dart Plane",diff:"easy",mins:3,paper:21,ratio:.72,what:"nose-to-tail length",color:"#d9932c",use:"The classroom classic, tuned: a sharp nose and slightly upturned wing edges keep it flying straight instead of looping into the floor.",who:["kid","me"],steps:[
+"Start with a rectangle (A4 works) or a square, plain side up. Fold it in half lengthways, crease, and unfold — that centre line is your runway.",
+"Fold the top two corners into the centre line, making a pointy house roof.",
+"Fold the two new slanted edges into the centre line again. The nose gets long and sharp.",
+"Fold the whole thing in half away from you, so the folded edges are on the outside.",
+"Fold one wing down, leaving a finger-width body below it. Flip over and match the second wing exactly.",
+"Bend the back edge of each wing up a tiny bit. Throw gently, nose slightly up — never hard."]},
+{id:"boat",name:"Paper Boat",diff:"easy",mins:4,paper:15,ratio:.5,what:"hull length",color:"#b4502a",use:"The monsoon-puddle boat. Fold it from a newspaper page for a big one, or foil-backed paper if it must survive real water.",who:["kid","me","decor"],steps:[
+"Start with a rectangle, colour side down. Fold it in half short-edge to short-edge.",
+"Fold in half again side-to-side to mark the centre, then unfold that second fold.",
+"Fold the top two corners into the centre line, leaving a strip at the bottom.",
+"Fold the bottom strip up over the triangle. Flip over and fold the other strip up too — a paper hat.",
+"Open the hat from below and squash it flat the other way, into a diamond.",
+"Fold the bottom point up to the top point. Flip and repeat. A smaller diamond.",
+"Open from below, squash flat into a diamond again, then pull the two top points apart slowly — the boat opens up. Shape the hull with your thumbs."]},
+{id:"cup",name:"Drinking Cup",diff:"easy",mins:3,paper:15,ratio:.55,what:"cup height",color:"#a9712f",use:"A real, working cup from one sheet — holds water for a few minutes, perfect for a picnic emergency or a magic trick.",who:["kid","me"],steps:[
+"Square paper, colour side down. Fold corner to corner into a triangle, point at the bottom.",
+"Fold the right corner across to the left edge, about two-thirds of the way.",
+"Fold the left corner across to the right edge, wrapping over the first flap.",
+"Fold the top front flap down over the wrap. Flip over and fold the back flap down too.",
+"Open the pocket at the top with your fingers and round it out. It holds water — briefly, so drink with purpose."]},
+{id:"heart",name:"Paper Heart",diff:"easy",mins:5,paper:15,ratio:.62,what:"heart width",color:"#93401f",use:"A plump, giftable heart that stands on its own. Slip a note inside the top pocket before the last fold.",who:["gift","decor","kid"],steps:[
+"Square, colour side down. Fold in half top-to-bottom, crease, unfold. Fold the top edge down to that centre line.",
+"Flip over. Fold the two bottom corners up to the centre line, making a point at the bottom.",
+"Fold the left and right points inward so the sides stand vertical — the shape starts to look like a heart.",
+"Flip over. Fold the two top corners down behind, small folds, to round the top lobes.",
+"Fold the top centre point down behind as well. Sharpen every crease with a thumbnail and admire."]},
+{id:"kabuto",name:"Samurai Helmet",diff:"medium",mins:8,paper:25,ratio:.62,what:"helmet width",color:"#7c4a21",use:"The kabuto children fold for Children's Day in Japan — big paper makes a wearable one. Newspaper size fits a small head.",who:["kid","decor","me"],steps:[
+"Square, colour side down. Fold corner to corner into a triangle, point at the top.",
+"Fold the bottom right corner up to the top point. Do the same with the bottom left — a diamond with two horns.",
+"Fold the top layer's point down to the centre. Flip over and fold that point down too, smaller.",
+"Fold the remaining bottom flap up and tuck its tip into the pocket you just made. Flip and repeat.",
+"Open the helmet from below and shape it round. The horns should stand proud."]},
+{id:"frog",name:"Jumping Frog",diff:"medium",mins:6,paper:15,ratio:.45,what:"frog length",color:"#8a6d2f",use:"Press its back, let go, and it leaps. Cardstock-weight paper jumps furthest; draw the eyes for full effect.",who:["kid","me","gift"],steps:[
+"Square, colour side down. Fold in half, unfold, then fold the top corners to the centre line and unfold — an X crease at the top.",
+"Push the sides of that X inward so the top collapses into a triangle (a waterbomb base).",
+"Fold the triangle's bottom corners up to the top point — the frog's front legs.",
+"Fold the lower side edges into the centre line. The body narrows.",
+"Fold the bottom point up to the top, then fold it back down halfway — this zigzag is the spring.",
+"Flip the frog over, press the spring flat with a fingertip, slide off the back edge — it jumps."]},
+{id:"butterfly",name:"Butterfly",diff:"medium",mins:7,paper:15,ratio:.68,what:"wingspan",color:"#c07a2e",use:"Two-tone paper shines here: one colour for the wings, the reverse peeking through the body. Lovely strung in a garland.",who:["decor","gift","kid"],steps:[
+"Square, colour side up. Fold in half both ways and diagonally one way; unfold everything.",
+"Collapse along the creases into a triangle (waterbomb base), open edge at the bottom.",
+"Fold the two bottom corners of the top layer up to the top point.",
+"Flip over. Fold the bottom point up so its tip pokes above the top edge.",
+"Fold that tip back down over the edge to lock everything — this is the head.",
+"Fold the whole model in half away from you and lift the wings. Pinch the body to make it flutter."]},
+{id:"box",name:"Masu Box",diff:"medium",mins:8,paper:20,ratio:.35,what:"box width",color:"#a9712f",use:"A sturdy open box for paperclips, jewellery or sweets. Fold a second, slightly bigger sheet and you have a lid.",who:["me","gift","decor"],steps:[
+"Square, colour side down. Fold in half both ways and unfold — a plus crease.",
+"Fold all four corners into the centre point, like an envelope.",
+"Fold the left and right edges into the centre line. Unfold them, then unfold the side flaps too.",
+"Fold the top and bottom edges into the centre line and leave them folded.",
+"Lift the top and bottom flaps up to stand as walls; push the side points inward to form the other two walls.",
+"Fold the standing side flaps down into the box floor to lock it. Square the corners with your fingertips."]},
+{id:"tulip",name:"Tulip",diff:"medium",mins:9,paper:15,ratio:.5,what:"flower height",color:"#b4502a",use:"A tulip head you can inflate with one breath. Green paper stem, red or amber head — a bouquet that never wilts.",who:["gift","decor"],steps:[
